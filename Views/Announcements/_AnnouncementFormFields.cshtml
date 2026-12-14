@@ -1,0 +1,37 @@
+@model BarangaySystem.ViewModels.AnnouncementFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12">
+        <label asp-for="Title" class="form-label fw-medium">Title</label>
+        <input asp-for="Title" class="form-control" />
+        <span asp-validation-for="Title" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="Category" class="form-label fw-medium">Category</label>
+        <select asp-for="Category" class="form-select">
+            <option value="General">General</option>
+            <option value="Health">Health</option>
+            <option value="Assembly">Assembly</option>
+            <option value="Advisory">Advisory</option>
+        </select>
+        <span asp-validation-for="Category" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="ExpiresAt" class="form-label fw-medium">Expires on (optional)</label>
+        <input asp-for="ExpiresAt" type="date" class="form-control" />
+        <span asp-validation-for="ExpiresAt" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="Content" class="form-label fw-medium">Content</label>
+        <textarea asp-for="Content" rows="4" class="form-control"></textarea>
+        <span asp-validation-for="Content" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="IsPinned" class="form-check-input" />
+            <label asp-for="IsPinned" class="form-check-label small fw-medium">Pin announcement to top of public service desk</label>
+        </div>
+    </div>
+</div>

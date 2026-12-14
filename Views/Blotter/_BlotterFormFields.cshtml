@@ -1,0 +1,80 @@
+@model BarangaySystem.ViewModels.BlotterFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <label asp-for="CaseNumber" class="form-label fw-medium">Case number</label>
+        <input asp-for="CaseNumber" class="form-control" placeholder="BLT-2026-0002" />
+        <span asp-validation-for="CaseNumber" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-4">
+        <label asp-for="IncidentDate" class="form-label fw-medium">Incident date &amp; time</label>
+        <input asp-for="IncidentDate" type="datetime-local" class="form-control"
+               value="@Model.IncidentDate.ToString("yyyy-MM-ddTHH:mm")" />
+        <span asp-validation-for="IncidentDate" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-4">
+        <label asp-for="Status" class="form-label fw-medium">Case status</label>
+        <select asp-for="Status" class="form-select">
+            <option value="Open">Open</option>
+            <option value="Under Mediation">Under Mediation</option>
+            <option value="Settled">Settled</option>
+            <option value="Referred">Referred</option>
+        </select>
+        <span asp-validation-for="Status" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="IncidentLocation" class="form-label fw-medium">Incident location</label>
+        <input asp-for="IncidentLocation" class="form-control" placeholder="Street / Purok" />
+        <span asp-validation-for="IncidentLocation" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="ComplainantResidentId" class="form-label fw-medium">Complainant (link resident, optional)</label>
+        <select asp-for="ComplainantResidentId" class="form-select" id="complainantSelect">
+            <option value="">Walk-in / Non-resident or manual entry</option>
+            @foreach (var r in Model.Residents)
+            {
+                <option value="@r.Id" data-fullname="@r.FullName">@r.FullName</option>
+            }
+        </select>
+        <span asp-validation-for="ComplainantResidentId" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="ComplainantName" class="form-label fw-medium">Complainant full name</label>
+        <input asp-for="ComplainantName" class="form-control" id="complainantNameInput" />
+        <span asp-validation-for="ComplainantName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="RespondentResidentId" class="form-label fw-medium">Respondent (link resident, optional)</label>
+        <select asp-for="RespondentResidentId" class="form-select" id="respondentSelect">
+            <option value="">Walk-in / Non-resident or manual entry</option>
+            @foreach (var r in Model.Residents)
+            {
+                <option value="@r.Id" data-fullname="@r.FullName">@r.FullName</option>
+            }
+        </select>
+        <span asp-validation-for="RespondentResidentId" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="RespondentName" class="form-label fw-medium">Respondent full name</label>
+        <input asp-for="RespondentName" class="form-control" id="respondentNameInput" />
+        <span asp-validation-for="RespondentName" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12">
+        <label asp-for="Narrative" class="form-label fw-medium">Incident narrative</label>
+        <textarea asp-for="Narrative" rows="4" class="form-control"
+                  placeholder="Objective summary of the reported incident"></textarea>
+        <span asp-validation-for="Narrative" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <label asp-for="ResolutionNotes" class="form-label fw-medium">Mediation / resolution notes (optional)</label>
+        <textarea asp-for="ResolutionNotes" rows="3" class="form-control"
+                  placeholder="Scheduled mediation date, settlement notes, or referral details"></textarea>
+        <span asp-validation-for="ResolutionNotes" class="text-danger small"></span>
+    </div>
+</div>

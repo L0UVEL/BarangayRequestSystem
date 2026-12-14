@@ -1,0 +1,23 @@
+@model BarangaySystem.ViewModels.OfficialFormViewModel
+@{
+    ViewData["Title"] = "Edit official";
+}
+
+<div class="row justify-content-start">
+    <div class="col-12 col-lg-8">
+        <div class="brgy-surface p-4">
+            <h1 class="h3 fw-bold mb-1">Edit barangay official</h1>
+            <p class="small text-muted mb-4">Update term dates, position, or active status.</p>
+
+            <form method="post" action="/admin/officials/@Model.Id">
+                @Html.AntiForgeryToken()
+                <partial name="_OfficialFormFields" model="Model" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Save changes</button>
+                    <a href="/admin/officials" class="btn btn-outline-primary px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

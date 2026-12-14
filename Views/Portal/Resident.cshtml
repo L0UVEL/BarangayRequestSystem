@@ -1,0 +1,136 @@
+@model BarangaySystem.Models.Resident?
+@{
+    ViewData["Title"] = "My requests";
+}
+
+@if (Model == null)
+{
+    <div class="brgy-surface p-4 prose-width">
+        <h1 class="h3 fw-bold mb-2">Resident profile not linked</h1>
+        <p class="text-muted mb-0">
+            Your login account is not yet linked to an active resident record. Please visit the Barangay Hall so staff can link or verify your profile.
+        </p>
+    </div>
+}
+else
+{
+    <section class="mb-4">
+        <div class="d-flex flex-wrap justify-content-between align-items-start gap-3">
+            <div>
+                <h1 class="h3 fw-bold mb-1">Hello, @Model.FullName</h1>
+                <p class="small text-muted mb-1">
+                    @(Model.Purok?.Name ?? "Unassigned purok")
+                    @if (Model.Household != null)
+                    {
+                        <span>&bull; Household @Model.Household.HouseholdCode</span>
+                    }
+                </p>
+                <div class="d-inline-flex align-items-center gap-2">
+                    @if (Model.IsVerified)
+                    {
+                        <span class="badge text-bg-success">Account status: Verified</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-warning">Account status: Pending staff verification</span>
+                    }
+                </div>
+            </div>
+            <div>
+                <a href="/requests/new" class="btn btn-primary">New document request</a>
+            </div>
+        </div>
+    </section>
+
+    <section aria-labelledby="requests-heading" class="prose-width">
+        <h2 id="requests-heading" class="h5 fw-bold mb-3">My document requests</h2>
+
+        @if (!Model.DocumentRequests.Any())
+        {
+            <div class="brgy-surface p-4">
+                <p class="mb-1 fw-medium">No document requests yet</p>
+                <p class="small text-muted mb-0">
+                    When you submit a Barangay Clearance, Certificate of Residency, or Certificate of Indigency request, your claim stub will appear here.
+                </p>
+            </div>
+        }
+        else
+        {
+            <div class="d-flex flex-column gap-3">
+                @foreach (var req in Model.DocumentRequests)
+                {
+                    var stubModifier = req.Status switch
+                    {
+                        "Approved" => "claim-stub--approved",
+                        "Released" => "claim-stub--released",
+                        "Rejected" => "claim-stub--rejected",
+                        _ => "claim-stub--pending"
+                    };
+
+                    var badgeClass = req.Status switch
+                    {
+                        "Approved" => "text-bg-success",
+                        "Released" => "text-bg-success",
+                        "Rejected" => "text-bg-danger",
+                        _ => "text-bg-warning"
+                    };
+
+                    <article class="claim-stub @stubModifier">
+                        <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                            <span class="fw-bold">@req.TrackingNumber</span>
+                            <span class="badge @badgeClass">@req.Status</span>
+                        </div>
+                        <div class="fw-semibold mb-1">@req.DocumentType</div>
+                        <div class="small text-muted mb-2">Purpose: @req.Purpose</div>
+
+                        @if (req.Status == "Rejected")
+                        {
+                            <div class="small text-danger mb-1">
+                                Reason: @(string.IsNullOrWhiteSpace(req.RejectionReason) ? "See barangay staff for details." : req.RejectionReason)
+                            </div>
+                        }
+                        else
+                        {
+                            <div class="d-flex flex-wrap gap-2 small mb-2">
+                                <span class="fw-semibold text-success">&#9679; Requested</span>
+                                <span class="text-muted">&ndash;</span>
+                                <span class="@(req.Status is "Approved" or "Released" ? "fw-semibold text-success" : "text-muted")">
+                                    @(req.Status is "Approved" or "Released" ? "●" : "○") Approved
+                                </span>
+                                <span class="text-muted">&ndash;</span>
+                                <span class="@(req.Status == "Released" ? "fw-semibold text-success" : "text-muted")">
+                                    @(req.Status == "Released" ? "●" : "○") Released
+                                </span>
+                            </div>
+                        }
+
+                        <div class="small text-muted">
+                            @if (req.Status == "Released")
+                            {
+                                <span>
+                                    Released @(req.ReleasedAt?.ToLocalTime().ToString("MMM dd, yyyy") ?? "")
+                                    &bull; @(req.FeeAmount == 0 ? "Free" : $"Fee: PHP {req.FeeAmount:N2}")
+                                    @if (!string.IsNullOrWhiteSpace(req.OrNumber))
+                                    {
+                                        <span>&bull; OR: @req.OrNumber</span>
+                                    }
+                                </span>
+                            }
+                            else if (req.Status == "Approved")
+                            {
+                                <span>
+                                    Ready for pickup at the Barangay Hall. Bring a valid ID
+                                    @(req.FeeAmount == 0 ? "(no fee)." : $"and PHP {req.FeeAmount:N2} fee.")
+                                </span>
+                            }
+                            else if (req.Status == "Pending")
+                            {
+                                <span>Submitted @req.RequestedAt.ToLocalTime().ToString("MMM dd, yyyy"). Waiting for staff review.</span>
+                            }
+                        </div>
+                    </article>
+                }
+            </div>
+        }
+    </section>
+}

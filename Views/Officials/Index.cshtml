@@ -1,0 +1,84 @@
+@model List<BarangaySystem.Models.Official>
+@{
+    ViewData["Title"] = "Manage officials";
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Manage barangay officials</h1>
+        <p class="small text-muted mb-0">Admin-only directory. Active Punong Barangay and Secretary populate printed certificates.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/officials" class="btn btn-outline-primary">Public directory</a>
+        <a href="/admin/officials/new" class="btn btn-primary">Add official</a>
+    </div>
+</section>
+
+<div class="brgy-surface overflow-hidden">
+    @if (!Model.Any())
+    {
+        <div class="p-4">
+            <p class="fw-medium mb-1">No officials found</p>
+            <p class="small text-muted mb-0">Add barangay officials so certificate signatories are populated automatically.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Order</th>
+                        <th scope="col">Full name</th>
+                        <th scope="col">Position &amp; committee</th>
+                        <th scope="col">Term</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var o in Model)
+                    {
+                        <tr>
+                            <td class="small text-muted">@o.DisplayOrder</td>
+                            <td class="fw-semibold">@o.FullName</td>
+                            <td>
+                                <div>@o.Position</div>
+                                @if (!string.IsNullOrWhiteSpace(o.Committee))
+                                {
+                                    <div class="small text-muted">@o.Committee</div>
+                                }
+                            </td>
+                            <td class="small text-muted">
+                                @o.TermStart.ToString("MMM yyyy") &ndash; @(o.TermEnd?.ToString("MMM yyyy") ?? "Present")
+                            </td>
+                            <td>
+                                @if (o.IsActive)
+                                {
+                                    <span class="badge text-bg-success">Active</span>
+                                }
+                                else
+                                {
+                                    <span class="badge text-bg-secondary">Inactive</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/admin/officials/@o.Id/edit" class="btn btn-outline-primary btn-sm">Edit</a>
+                                    <form method="post" action="/admin/officials/@o.Id/archive" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                data-confirm="Archive official @o.FullName?"
+                                                onclick="return confirm(this.dataset.confirm);">
+                                            Archive
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

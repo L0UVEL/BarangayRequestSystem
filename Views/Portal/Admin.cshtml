@@ -1,0 +1,69 @@
+@model List<BarangaySystem.ViewModels.AdminUserRowViewModel>
+@{
+    ViewData["Title"] = "User accounts";
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">User accounts &amp; roles</h1>
+        <p class="small text-muted mb-0">Admin-only view. Deactivating an account blocks sign-in without deleting audit history.</p>
+    </div>
+    <a href="/portal/staff" class="btn btn-outline-primary">Back to staff workspace</a>
+</section>
+
+<div class="brgy-surface overflow-hidden">
+    <div class="table-responsive">
+        <table class="table table-hover align-middle mb-0">
+            <thead class="table-light">
+                <tr>
+                    <th scope="col">Name</th>
+                    <th scope="col">Email</th>
+                    <th scope="col">Role</th>
+                    <th scope="col">Status</th>
+                    <th scope="col" class="text-end">Action</th>
+                </tr>
+            </thead>
+            <tbody>
+                @foreach (var user in Model)
+                {
+                    <tr>
+                        <td class="fw-medium">@user.FullName</td>
+                        <td>@user.Email</td>
+                        <td><span class="badge text-bg-secondary">@user.Role</span></td>
+                        <td>
+                            @if (user.IsActive)
+                            {
+                                <span class="badge text-bg-success">Active</span>
+                            }
+                            else
+                            {
+                                <span class="badge text-bg-danger">Deactivated</span>
+                            }
+                        </td>
+                        <td class="text-end">
+                            <form method="post" action="/portal/admin/users/@user.Id/toggle-active" class="d-inline">
+                                @Html.AntiForgeryToken()
+                                @if (user.IsActive)
+                                {
+                                    <button type="submit" class="btn btn-outline-danger btn-sm"
+                                            data-confirm="Deactivate account for @user.Email?"
+                                            onclick="return confirm(this.dataset.confirm);">
+                                        Deactivate
+                                    </button>
+                                }
+                                else
+                                {
+                                    <button type="submit" class="btn btn-outline-primary btn-sm"
+                                            data-confirm="Reactivate account for @user.Email?"
+                                            onclick="return confirm(this.dataset.confirm);">
+                                        Activate
+                                    </button>
+                                }
+                            </form>
+                        </td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>

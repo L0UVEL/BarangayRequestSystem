@@ -1,0 +1,44 @@
+@model BarangaySystem.ViewModels.OfficialFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-7">
+        <label asp-for="FullName" class="form-label fw-medium">Full name</label>
+        <input asp-for="FullName" class="form-control" placeholder="Hon. Roberto D. Cruz" />
+        <span asp-validation-for="FullName" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-5">
+        <label asp-for="Position" class="form-label fw-medium">Position</label>
+        <input asp-for="Position" class="form-control" placeholder="Punong Barangay, Barangay Secretary, Kagawad" />
+        <span asp-validation-for="Position" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-8">
+        <label asp-for="Committee" class="form-label fw-medium">Committee (optional)</label>
+        <input asp-for="Committee" class="form-control" placeholder="Peace and Order, Health and Sanitation" />
+        <span asp-validation-for="Committee" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-4">
+        <label asp-for="DisplayOrder" class="form-label fw-medium">Display order</label>
+        <input asp-for="DisplayOrder" type="number" class="form-control" />
+        <span asp-validation-for="DisplayOrder" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="TermStart" class="form-label fw-medium">Term start</label>
+        <input asp-for="TermStart" type="date" class="form-control" />
+        <span asp-validation-for="TermStart" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="TermEnd" class="form-label fw-medium">Term end (optional)</label>
+        <input asp-for="TermEnd" type="date" class="form-control" />
+        <span asp-validation-for="TermEnd" class="text-danger small"></span>
+    </div>
+    <div class="col-12">
+        <div class="form-check">
+            <input asp-for="IsActive" class="form-check-input" />
+            <label asp-for="IsActive" class="form-check-label small fw-medium">
+                Active official (appears on public directory and certificate signatories)
+            </label>
+        </div>
+    </div>
+</div>

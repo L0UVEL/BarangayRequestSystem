@@ -1,0 +1,87 @@
+@model BarangaySystem.Models.BlotterRecord
+@{
+    ViewData["Title"] = $"Blotter {Model.CaseNumber}";
+
+    var badgeClass = Model.Status switch
+    {
+        "Settled" => "text-bg-success",
+        "Referred" => "text-bg-secondary",
+        "Under Mediation" => "text-bg-warning",
+        _ => "text-bg-danger"
+    };
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Case @Model.CaseNumber</h1>
+        <p class="small text-muted mb-0">
+            Confidential blotter record &bull; Recorded @Model.CreatedAt.ToLocalTime().ToString("MMM dd, yyyy")
+        </p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/staff/blotter" class="btn btn-outline-primary">Back to blotter</a>
+        <a href="/staff/blotter/@Model.Id/edit" class="btn btn-primary">Edit case</a>
+    </div>
+</section>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-8">
+        <div class="brgy-surface p-4 mb-4">
+            <div class="d-flex justify-content-between align-items-center mb-3">
+                <h2 class="h6 fw-bold mb-0">Incident details</h2>
+                <span class="badge @badgeClass">@Model.Status</span>
+            </div>
+
+            <dl class="row small mb-4">
+                <dt class="col-sm-4 text-muted">Incident date &amp; time</dt>
+                <dd class="col-sm-8">@Model.IncidentDate.ToString("MMMM dd, yyyy 'at' h:mm tt")</dd>
+
+                <dt class="col-sm-4 text-muted">Location</dt>
+                <dd class="col-sm-8">@Model.IncidentLocation</dd>
+
+                <dt class="col-sm-4 text-muted">Complainant</dt>
+                <dd class="col-sm-8 fw-medium">
+                    @Model.ComplainantName
+                    @if (Model.ComplainantResident != null)
+                    {
+                        <span class="text-muted fw-normal">(Linked resident)</span>
+                    }
+                </dd>
+
+                <dt class="col-sm-4 text-muted">Respondent</dt>
+                <dd class="col-sm-8 fw-medium">
+                    @Model.RespondentName
+                    @if (Model.RespondentResident != null)
+                    {
+                        <span class="text-muted fw-normal">(Linked resident)</span>
+                    }
+                </dd>
+            </dl>
+
+            <h3 class="h6 fw-bold mb-2">Narrative</h3>
+            <p class="small prose-width mb-4" style="white-space: pre-line;">@Model.Narrative</p>
+
+            <h3 class="h6 fw-bold mb-2">Mediation / resolution notes</h3>
+            <p class="small text-muted prose-width mb-0" style="white-space: pre-line;">
+                @(string.IsNullOrWhiteSpace(Model.ResolutionNotes) ? "No resolution notes recorded yet." : Model.ResolutionNotes)
+            </p>
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-4">
+        <div class="brgy-surface p-4">
+            <h2 class="h6 fw-bold mb-2">Archive case</h2>
+            <p class="small text-muted mb-3">
+                Archiving hides this record from the active blotter queue while preserving it for legal audit history.
+            </p>
+            <form method="post" action="/staff/blotter/@Model.Id/archive">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                        data-confirm="Archive blotter case @Model.CaseNumber?"
+                        onclick="return confirm(this.dataset.confirm);">
+                    Archive blotter record
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

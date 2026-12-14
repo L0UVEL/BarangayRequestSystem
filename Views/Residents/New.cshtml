@@ -1,0 +1,23 @@
+@model BarangaySystem.ViewModels.ResidentFormViewModel
+@{
+    ViewData["Title"] = "Add resident";
+}
+
+<div class="row justify-content-start">
+    <div class="col-12 col-lg-9">
+        <div class="brgy-surface p-4">
+            <h1 class="h3 fw-bold mb-1">Add resident</h1>
+            <p class="small text-muted mb-4">Encode a barangay resident record (for walk-in or census entries).</p>
+
+            <form method="post" action="/staff/residents">
+                @Html.AntiForgeryToken()
+                <partial name="_ResidentFormFields" model="Model" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Save resident</button>
+                    <a href="/staff/residents" class="btn btn-outline-primary px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

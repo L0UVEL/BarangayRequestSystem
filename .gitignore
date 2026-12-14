@@ -1,0 +1,26 @@
+# Build artifacts
+bin/
+obj/
+publish/
+
+# IDE & user-specific files
+.vs/
+.vscode/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+
+# Secrets & environment config (never commit real passwords)
+.env
+secrets.json
+appsettings.Production.json
+
+# Local database files
+*.db
+*.sqlite
+*.sqlite3
+
+# OS files
+Thumbs.db
+.DS_Store

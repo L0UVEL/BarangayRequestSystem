@@ -1,0 +1,33 @@
+﻿@inject BarangaySystem.Services.DocumentRequestService DocService
+@{
+    ViewData["Title"] = "Data privacy notice";
+    var settings = await DocService.GetSettingsAsync();
+}
+
+<section class="brgy-surface p-4 prose-width">
+    <h1 class="h3 fw-bold mb-2">Data Privacy Notice (RA 10173)</h1>
+    <p class="text-muted mb-3">
+        @settings.BarangayName respects and protects your personal data in accordance with the
+        <strong>Data Privacy Act of 2012 (Republic Act No. 10173)</strong>.
+    </p>
+
+    <h2 class="h6 fw-bold mt-3">Information we collect</h2>
+    <p class="small text-muted">
+        When you register as a resident or request an official document, we collect your full name,
+        birthdate, sex, civil status, purok/household address, contact number, occupation, and request purpose.
+    </p>
+
+    <h2 class="h6 fw-bold mt-3">How we use and protect your data</h2>
+    <p class="small text-muted">
+        Your records are used exclusively to verify barangay residency, issue Barangay Clearances,
+        Certificates of Residency, and Certificates of Indigency, and maintain official barangay demographics.
+        Passwords are hashed securely, residents can view only their own records, confidential blotter logs
+        are restricted to authorized staff, and changes are recorded in an audit log.
+    </p>
+
+    <h2 class="h6 fw-bold mt-3">Your rights</h2>
+    <p class="small text-muted mb-0">
+        You may request corrections to inaccurate personal information by visiting the Barangay Secretary's desk
+        during office hours (@settings.OfficeHours).
+    </p>
+</section>

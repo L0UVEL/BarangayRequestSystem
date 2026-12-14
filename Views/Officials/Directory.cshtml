@@ -1,0 +1,50 @@
+@model List<BarangaySystem.Models.Official>
+@inject BarangaySystem.Services.DocumentRequestService DocService
+@{
+    ViewData["Title"] = "Barangay officials";
+    var settings = await DocService.GetSettingsAsync();
+}
+
+<section class="mb-4">
+    <h1 class="h3 fw-bold mb-1">Barangay officials</h1>
+    <p class="small text-muted prose-width mb-0">
+        Current elected and appointed officials serving @settings.BarangayName.
+    </p>
+</section>
+
+<div class="brgy-surface overflow-hidden prose-width">
+    @if (!Model.Any())
+    {
+        <div class="p-4">
+            <p class="small text-muted mb-0">No active officials listed yet.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Official</th>
+                        <th scope="col">Position</th>
+                        <th scope="col">Committee</th>
+                        <th scope="col">Term</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@item.FullName</td>
+                            <td>@item.Position</td>
+                            <td class="small text-muted">@(string.IsNullOrWhiteSpace(item.Committee) ? "—" : item.Committee)</td>
+                            <td class="small text-muted">
+                                @item.TermStart.ToString("yyyy") &ndash; @(item.TermEnd?.ToString("yyyy") ?? "Present")
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

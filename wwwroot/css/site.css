@@ -1,0 +1,193 @@
+:root {
+  --brgy-canvas: #F7F8F6;
+  --brgy-surface: #FFFFFF;
+  --brgy-border: #D5DDD8;
+  --brgy-green: #114B43;
+  --brgy-green-hover: #0C3832;
+  --brgy-ink: #1C2526;
+  --brgy-muted: #526063;
+  --brgy-gold: #B87D14;
+  --brgy-success: #1D6F42;
+  --brgy-danger: #B42318;
+
+  /* Bootstrap 5 variable overrides */
+  --bs-primary: #114B43;
+  --bs-primary-rgb: 17, 75, 67;
+  --bs-body-bg: #F7F8F6;
+  --bs-body-color: #1C2526;
+  --bs-secondary-color: #526063;
+  --bs-border-color: #D5DDD8;
+  --bs-border-radius: 6px;
+  --bs-font-sans-serif: 'Public Sans', system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+  --bs-link-color: #114B43;
+  --bs-link-hover-color: #0C3832;
+}
+
+html {
+  font-size: 16px;
+}
+
+body {
+  background-color: var(--brgy-canvas);
+  color: var(--brgy-ink);
+  font-family: var(--bs-font-sans-serif);
+  line-height: 1.55;
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+main {
+  flex: 1 0 auto;
+}
+
+/* Visible keyboard focus ring across all interactive elements */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+.btn:focus-visible,
+.form-control:focus-visible,
+.form-select:focus-visible {
+  outline: 3px solid var(--brgy-gold) !important;
+  outline-offset: 2px;
+  box-shadow: none !important;
+}
+
+/* Override Bootstrap primary button for consistent barangay deep green */
+.btn-primary {
+  --bs-btn-bg: var(--brgy-green);
+  --bs-btn-border-color: var(--brgy-green);
+  --bs-btn-hover-bg: var(--brgy-green-hover);
+  --bs-btn-hover-border-color: var(--brgy-green-hover);
+  --bs-btn-active-bg: var(--brgy-green-hover);
+  --bs-btn-active-border-color: var(--brgy-green-hover);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.btn-outline-primary {
+  --bs-btn-color: var(--brgy-green);
+  --bs-btn-border-color: var(--brgy-green);
+  --bs-btn-hover-bg: var(--brgy-green);
+  --bs-btn-hover-border-color: var(--brgy-green);
+  min-height: 44px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-weight: 600;
+}
+
+.btn-primary.btn-sm,
+.btn-outline-primary.btn-sm {
+  min-height: 31px;
+}
+
+.form-control,
+.form-select {
+  min-height: 44px;
+  border-color: var(--brgy-border);
+  background-color: var(--brgy-surface);
+}
+
+.prose-width {
+  max-width: 72ch;
+}
+
+/* Compact barangay header bar */
+.brgy-header-bar {
+  background-color: var(--brgy-surface);
+  border-bottom: 1px solid var(--brgy-border);
+}
+
+.brgy-brand-mark {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  border-radius: 6px;
+  background-color: var(--brgy-green);
+  color: #FFFFFF;
+  font-weight: 700;
+  font-size: 0.95rem;
+  flex-shrink: 0;
+}
+
+.brgy-hours-meta {
+  font-size: 0.875rem;
+  color: var(--brgy-muted);
+}
+
+/* Flat bordered surface (no generic shadow) */
+.brgy-surface {
+  background-color: var(--brgy-surface);
+  border: 1px solid var(--brgy-border);
+  border-radius: 6px;
+}
+
+/* Signature element: Digital Barangay Claim Stub */
+.claim-stub {
+  background-color: var(--brgy-surface);
+  border: 1px solid var(--brgy-border);
+  border-left: 4px solid var(--brgy-gold);
+  border-radius: 6px;
+  padding: 1rem 1.25rem;
+}
+
+.claim-stub--pending {
+  border-left-color: var(--brgy-gold);
+}
+
+.claim-stub--approved,
+.claim-stub--released {
+  border-left-color: var(--brgy-success);
+}
+
+.claim-stub--rejected {
+  border-left-color: var(--brgy-danger);
+}
+
+/* Announcement list with clean hairline dividers */
+.brgy-list-divider > li {
+  border-bottom: 1px solid var(--brgy-border);
+  padding: 1rem 0;
+}
+
+.brgy-list-divider > li:last-child {
+  border-bottom: none;
+}
+
+/* Printable certificate typography */
+.certificate-sheet {
+  font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+  background-color: #FFFFFF;
+  color: #111111;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+@media print {
+  .no-print,
+  header,
+  footer {
+    display: none !important;
+  }
+
+  body {
+    background-color: #FFFFFF;
+  }
+}

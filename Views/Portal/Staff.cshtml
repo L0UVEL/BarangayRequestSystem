@@ -1,0 +1,168 @@
+@model BarangaySystem.ViewModels.DashboardViewModel
+@{
+    ViewData["Title"] = "Dashboard";
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Barangay dashboard</h1>
+        <p class="small text-muted mb-0">
+            Signed in as <span class="fw-medium text-dark">@User.Identity?.Name</span>
+            @(User.IsInRole("Admin") ? "(Administrator)" : "(Staff / Secretary)")
+        </p>
+    </div>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/staff/requests" class="btn btn-primary">Document requests</a>
+        <a href="/staff/residents" class="btn btn-outline-primary">Residents</a>
+        <a href="/staff/blotter" class="btn btn-outline-primary">Blotter</a>
+    </div>
+</section>
+
+<div class="row g-3 mb-4">
+    <div class="col-6 col-lg-3">
+        <div class="brgy-surface p-3">
+            <div class="small text-muted mb-1">Active residents</div>
+            <div class="h3 fw-bold mb-0">@Model.TotalResidents</div>
+            <div class="small text-muted">@Model.UnverifiedResidents pending verification</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="brgy-surface p-3">
+            <div class="small text-muted mb-1">Households</div>
+            <div class="h3 fw-bold mb-0">@Model.TotalHouseholds</div>
+            <div class="small text-muted">Across @Model.PopulationByPurok.Count puroks</div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="brgy-surface p-3">
+            <div class="small text-muted mb-1">Pending requests</div>
+            <div class="h3 fw-bold mb-0">@Model.PendingRequests</div>
+            <div class="small text-muted"><a href="/staff/requests?status=Pending" class="text-decoration-none">Open pending queue</a></div>
+        </div>
+    </div>
+    <div class="col-6 col-lg-3">
+        <div class="brgy-surface p-3">
+            <div class="small text-muted mb-1">Active blotter cases</div>
+            <div class="h3 fw-bold mb-0">@Model.ActiveBlotterCases</div>
+            <div class="small text-muted"><a href="/staff/blotter" class="text-decoration-none">Open blotter log</a></div>
+        </div>
+    </div>
+</div>
+
+<div class="row g-4 mb-4">
+    <div class="col-12 col-lg-6">
+        <div class="brgy-surface p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Population by purok</h2>
+            @if (Model.TotalResidents == 0)
+            {
+                <p class="small text-muted mb-0">No active resident records yet.</p>
+            }
+            else
+            {
+                <div class="d-flex flex-column gap-3">
+                    @foreach (var row in Model.PopulationByPurok)
+                    {
+                        <div>
+                            <div class="d-flex justify-content-between small mb-1">
+                                <span class="fw-medium">@row.Label</span>
+                                <span class="text-muted">@row.Count (@row.Percent%)</span>
+                            </div>
+                            <div class="progress" style="height: 8px;" role="progressbar" aria-label="@row.Label"
+                                 aria-valuenow="@row.Percent" aria-valuemin="0" aria-valuemax="100">
+                                <div class="progress-bar" style="width: @row.Percent%; background-color: var(--brgy-green);"></div>
+                            </div>
+                        </div>
+                    }
+                </div>
+            }
+        </div>
+    </div>
+
+    <div class="col-12 col-lg-6">
+        <div class="brgy-surface p-4 h-100">
+            <h2 class="h6 fw-bold mb-3">Age groups &amp; sex</h2>
+
+            <div class="d-flex flex-column gap-3 mb-4">
+                @foreach (var row in Model.PopulationByAgeGroup)
+                {
+                    <div>
+                        <div class="d-flex justify-content-between small mb-1">
+                            <span class="fw-medium">@row.Label</span>
+                            <span class="text-muted">@row.Count (@row.Percent%)</span>
+                        </div>
+                        <div class="progress" style="height: 8px;" role="progressbar" aria-label="@row.Label"
+                             aria-valuenow="@row.Percent" aria-valuemin="0" aria-valuemax="100">
+                            <div class="progress-bar" style="width: @row.Percent%; background-color: var(--brgy-green);"></div>
+                        </div>
+                    </div>
+                }
+            </div>
+
+            <div class="border-top pt-3">
+                <div class="small fw-semibold mb-2">Breakdown by sex</div>
+                <div class="d-flex flex-wrap gap-3 small">
+                    @foreach (var sex in Model.PopulationBySex)
+                    {
+                        <div class="border rounded px-3 py-2 bg-light">
+                            <span class="text-muted">@sex.Label:</span>
+                            <strong class="ms-1">@sex.Count</strong>
+                            <span class="text-muted">(@sex.Percent%)</span>
+                        </div>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+
+<div class="brgy-surface overflow-hidden">
+    <div class="d-flex justify-content-between align-items-center p-3 border-bottom">
+        <h2 class="h6 fw-bold mb-0">Pending document requests</h2>
+        <a href="/staff/requests" class="small fw-semibold text-decoration-none">View all requests</a>
+    </div>
+
+    @if (!Model.PendingRequestsList.Any())
+    {
+        <div class="p-4">
+            <p class="small text-muted mb-0">No pending requests right now.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Tracking no.</th>
+                        <th scope="col">Resident</th>
+                        <th scope="col">Document</th>
+                        <th scope="col">Purpose</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col" class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var req in Model.PendingRequestsList)
+                    {
+                        <tr>
+                            <td class="fw-semibold">@req.TrackingNumber</td>
+                            <td>
+                                @if (req.Resident != null)
+                                {
+                                    <div class="fw-medium">@req.Resident.FullName</div>
+                                    <div class="small text-muted">@(req.Resident.Purok?.Name ?? "")</div>
+                                }
+                            </td>
+                            <td>@req.DocumentType</td>
+                            <td class="small">@req.Purpose</td>
+                            <td class="small text-muted">@req.RequestedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                            <td class="text-end">
+                                <a href="/staff/requests/@req.Id" class="btn btn-outline-primary btn-sm">Review</a>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

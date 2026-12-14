@@ -1,0 +1,23 @@
+@model BarangaySystem.ViewModels.HouseholdFormViewModel
+@{
+    ViewData["Title"] = "Add household";
+}
+
+<div class="row justify-content-start">
+    <div class="col-12 col-lg-7">
+        <div class="brgy-surface p-4">
+            <h1 class="h3 fw-bold mb-1">Add household</h1>
+            <p class="small text-muted mb-4">Register a household under a barangay purok.</p>
+
+            <form method="post" action="/staff/households">
+                @Html.AntiForgeryToken()
+                <partial name="_HouseholdFormFields" model="Model" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Save household</button>
+                    <a href="/staff/households" class="btn btn-outline-primary px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>

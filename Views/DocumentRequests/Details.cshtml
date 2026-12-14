@@ -1,0 +1,218 @@
+@model BarangaySystem.Models.DocumentRequest
+@{
+    ViewData["Title"] = $"Review {Model.TrackingNumber}";
+
+    var stubModifier = Model.Status switch
+    {
+        "Approved" => "claim-stub--approved",
+        "Released" => "claim-stub--released",
+        "Rejected" => "claim-stub--rejected",
+        _ => "claim-stub--pending"
+    };
+    var badgeClass = Model.Status switch
+    {
+        "Approved" or "Released" => "text-bg-success",
+        "Rejected" => "text-bg-danger",
+        _ => "text-bg-warning"
+    };
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Request @Model.TrackingNumber</h1>
+        <p class="small text-muted mb-0">Submitted @Model.RequestedAt.ToLocalTime().ToString("MMMM dd, yyyy 'at' h:mm tt")</p>
+    </div>
+    <a href="/staff/requests" class="btn btn-outline-primary">Back to queue</a>
+</section>
+
+<div class="row g-4">
+    <div class="col-12 col-lg-7">
+        <div class="claim-stub @stubModifier mb-4">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-2">
+                <span class="h5 fw-bold mb-0">@Model.DocumentType</span>
+                <span class="badge @badgeClass">@Model.Status</span>
+            </div>
+            <dl class="row small mb-0">
+                <dt class="col-sm-4 text-muted">Tracking number</dt>
+                <dd class="col-sm-8 fw-semibold">@Model.TrackingNumber</dd>
+
+                <dt class="col-sm-4 text-muted">Purpose</dt>
+                <dd class="col-sm-8">@Model.Purpose</dd>
+
+                <dt class="col-sm-4 text-muted">Fee</dt>
+                <dd class="col-sm-8">@(Model.FeeAmount == 0 ? "Free (Exempt)" : $"PHP {Model.FeeAmount:N2}")</dd>
+
+                @if (!string.IsNullOrWhiteSpace(Model.OrNumber))
+                {
+                    <dt class="col-sm-4 text-muted">OR number</dt>
+                    <dd class="col-sm-8">@Model.OrNumber</dd>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.SignatoryName))
+                {
+                    <dt class="col-sm-4 text-muted">Signatory</dt>
+                    <dd class="col-sm-8">@Model.SignatoryName (@Model.SignatoryTitle)</dd>
+                }
+
+                @if (Model.ValidUntil.HasValue)
+                {
+                    <dt class="col-sm-4 text-muted">Valid until</dt>
+                    <dd class="col-sm-8">@Model.ValidUntil.Value.ToString("MMM dd, yyyy")</dd>
+                }
+
+                @if (!string.IsNullOrWhiteSpace(Model.Remarks))
+                {
+                    <dt class="col-sm-4 text-muted">Remarks</dt>
+                    <dd class="col-sm-8">@Model.Remarks</dd>
+                }
+
+                @if (Model.Status == "Rejected" && !string.IsNullOrWhiteSpace(Model.RejectionReason))
+                {
+                    <dt class="col-sm-4 text-danger">Rejection reason</dt>
+                    <dd class="col-sm-8 text-danger">@Model.RejectionReason</dd>
+                }
+            </dl>
+        </div>
+
+        @if (Model.Resident != null)
+        {
+            <div class="brgy-surface p-4">
+                <div class="d-flex justify-content-between align-items-center mb-2">
+                    <h2 class="h6 fw-bold mb-0">Applicant details</h2>
+                    @if (Model.Resident.IsVerified)
+                    {
+                        <span class="badge text-bg-success">Verified resident</span>
+                    }
+                    else
+                    {
+                        <span class="badge text-bg-warning">Unverified profile</span>
+                    }
+                </div>
+
+                @if (!Model.Resident.IsVerified)
+                {
+                    <div class="alert alert-warning small py-2 mb-3 d-flex justify-content-between align-items-center gap-2">
+                        <span>This resident has not been verified yet. Confirm their ID and address before releasing the certificate.</span>
+                        <a href="/staff/residents/@Model.Resident.Id/edit" class="btn btn-outline-dark btn-sm flex-shrink-0">Review profile</a>
+                    </div>
+                }
+
+                <dl class="row small mb-0">
+                    <dt class="col-sm-4 text-muted">Full name</dt>
+                    <dd class="col-sm-8 fw-medium">@Model.Resident.FullName</dd>
+
+                    <dt class="col-sm-4 text-muted">Purok / Address</dt>
+                    <dd class="col-sm-8">
+                        @(Model.Resident.Purok?.Name ?? "Unassigned")
+                        @if (Model.Resident.Household != null)
+                        {
+                            <span>&bull; @Model.Resident.Household.AddressLine</span>
+                        }
+                    </dd>
+
+                    <dt class="col-sm-4 text-muted">Age / Sex / Civil status</dt>
+                    <dd class="col-sm-8">@Model.Resident.Age yrs &bull; @Model.Resident.Sex &bull; @Model.Resident.CivilStatus</dd>
+
+                    <dt class="col-sm-4 text-muted">Contact number</dt>
+                    <dd class="col-sm-8">@(string.IsNullOrWhiteSpace(Model.Resident.ContactNumber) ? "None provided" : Model.Resident.ContactNumber)</dd>
+                </dl>
+            </div>
+        }
+    </div>
+
+    <div class="col-12 col-lg-5">
+        @if (Model.Status == "Pending")
+        {
+            <div class="brgy-surface p-4 mb-3">
+                <h2 class="h6 fw-bold mb-3">Approve request</h2>
+                <form method="post" action="/staff/requests/@Model.Id/approve">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="approveRemarks" class="form-label small fw-medium">Pickup remarks (optional)</label>
+                        <input id="approveRemarks" name="remarks" type="text" class="form-control"
+                               placeholder="Ready for pickup at Window 2. Bring valid ID." />
+                    </div>
+                    <button type="submit" class="btn btn-primary w-100"
+                            onclick="return confirm('Approve this document request and prepare it for printing?');">
+                        Approve request
+                    </button>
+                </form>
+            </div>
+
+            <div class="brgy-surface p-4 mb-3">
+                <h2 class="h6 fw-bold text-danger mb-3">Reject request</h2>
+                <form method="post" action="/staff/requests/@Model.Id/reject">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="rejectionReason" class="form-label small fw-medium">Reason for rejection</label>
+                        <textarea id="rejectionReason" name="rejectionReason" rows="2" class="form-control"
+                                  placeholder="Explain why the request cannot be approved" required></textarea>
+                    </div>
+                    <button type="submit" class="btn btn-outline-danger w-100"
+                            onclick="return confirm('Reject this document request?');">
+                        Reject request
+                    </button>
+                </form>
+            </div>
+        }
+        else if (Model.Status == "Approved")
+        {
+            <div class="brgy-surface p-4 mb-3">
+                <h2 class="h6 fw-bold mb-2">Print official certificate</h2>
+                <p class="small text-muted mb-3">Open the formatted certificate sheet to print or save as PDF.</p>
+                <a href="/staff/requests/@Model.Id/print" target="_blank" class="btn btn-primary w-100">
+                    Open printable certificate
+                </a>
+            </div>
+
+            <div class="brgy-surface p-4 mb-3">
+                <h2 class="h6 fw-bold mb-3">Mark as released</h2>
+                <form method="post" action="/staff/requests/@Model.Id/release">
+                    @Html.AntiForgeryToken()
+                    <div class="mb-3">
+                        <label for="orNumber" class="form-label small fw-medium">
+                            Official Receipt (OR) number @(Model.FeeAmount == 0 ? "(optional — exempt)" : "(required)")
+                        </label>
+                        <input id="orNumber" name="orNumber" type="text" class="form-control"
+                               value="@(Model.FeeAmount == 0 ? "EXEMPT" : "")"
+                               placeholder="OR-2026-0001" />
+                    </div>
+                    <div class="mb-3">
+                        <label for="releaseRemarks" class="form-label small fw-medium">Release notes (optional)</label>
+                        <input id="releaseRemarks" name="remarks" type="text" class="form-control"
+                               placeholder="Claimed personally by applicant." />
+                    </div>
+                    <button type="submit" class="btn btn-outline-primary w-100"
+                            onclick="return confirm('Mark this certificate as released to the resident?');">
+                        Mark as released
+                    </button>
+                </form>
+            </div>
+        }
+        else if (Model.Status == "Released")
+        {
+            <div class="brgy-surface p-4 mb-3">
+                <h2 class="h6 fw-bold mb-2">Certificate released</h2>
+                <p class="small text-muted mb-3">
+                    Released on @(Model.ReleasedAt?.ToLocalTime().ToString("MMM dd, yyyy") ?? "recorded date")
+                    with OR number <strong>@Model.OrNumber</strong>.
+                </p>
+                <a href="/staff/requests/@Model.Id/print" target="_blank" class="btn btn-primary w-100">
+                    Re-print certificate
+                </a>
+            </div>
+        }
+
+        <div class="brgy-surface p-4">
+            <h2 class="h6 fw-bold mb-2">Archive record</h2>
+            <p class="small text-muted mb-3">Archiving hides this request from active queues while keeping it in the database.</p>
+            <form method="post" action="/staff/requests/@Model.Id/archive">
+                @Html.AntiForgeryToken()
+                <button type="submit" class="btn btn-outline-danger btn-sm"
+                        onclick="return confirm('Archive request @Model.TrackingNumber?');">
+                    Archive request
+                </button>
+            </form>
+        </div>
+    </div>
+</div>

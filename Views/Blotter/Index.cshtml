@@ -1,0 +1,92 @@
+@model BarangaySystem.ViewModels.BlotterIndexViewModel
+@{
+    ViewData["Title"] = "Blotter records";
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Barangay blotter</h1>
+        <p class="small text-muted mb-0">Confidential incident log accessible only to authorized staff and administrators.</p>
+    </div>
+    <a href="/staff/blotter/new" class="btn btn-primary">Record blotter case</a>
+</section>
+
+<form method="get" action="/staff/blotter" class="brgy-surface p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label for="search" class="form-label small fw-medium mb-1">Search</label>
+            <input id="search" name="search" type="text" value="@Model.Search" class="form-control"
+                   placeholder="Case no., complainant, respondent, or location" />
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="status" class="form-label small fw-medium mb-1">Case status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="Open" selected="@(Model.StatusFilter == "Open")">Open</option>
+                <option value="Under Mediation" selected="@(Model.StatusFilter == "Under Mediation")">Under Mediation</option>
+                <option value="Settled" selected="@(Model.StatusFilter == "Settled")">Settled</option>
+                <option value="Referred" selected="@(Model.StatusFilter == "Referred")">Referred</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a href="/staff/blotter" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="brgy-surface overflow-hidden">
+    @if (!Model.Records.Any())
+    {
+        <div class="p-4">
+            <p class="fw-medium mb-1">No matching blotter cases</p>
+            <p class="small text-muted mb-0">Try clearing your search filters or record a new case.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Case no.</th>
+                        <th scope="col">Incident date &amp; location</th>
+                        <th scope="col">Complainant</th>
+                        <th scope="col">Respondent</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Records)
+                    {
+                        var badgeClass = item.Status switch
+                        {
+                            "Settled" => "text-bg-success",
+                            "Referred" => "text-bg-secondary",
+                            "Under Mediation" => "text-bg-warning",
+                            _ => "text-bg-danger"
+                        };
+
+                        <tr>
+                            <td class="fw-semibold">@item.CaseNumber</td>
+                            <td>
+                                <div>@item.IncidentDate.ToString("MMM dd, yyyy h:mm tt")</div>
+                                <div class="small text-muted">@item.IncidentLocation</div>
+                            </td>
+                            <td>@item.ComplainantName</td>
+                            <td>@item.RespondentName</td>
+                            <td><span class="badge @badgeClass">@item.Status</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/staff/blotter/@item.Id" class="btn btn-outline-primary btn-sm">View</a>
+                                    <a href="/staff/blotter/@item.Id/edit" class="btn btn-outline-secondary btn-sm">Edit</a>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

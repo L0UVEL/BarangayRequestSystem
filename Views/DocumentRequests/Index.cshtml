@@ -1,0 +1,117 @@
+@model BarangaySystem.ViewModels.StaffRequestIndexViewModel
+@{
+    ViewData["Title"] = "Document requests";
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Document requests</h1>
+        <p class="small text-muted mb-0">Review pending applications, print approved certificates, and record releases.</p>
+    </div>
+    <a href="/portal/staff" class="btn btn-outline-primary">Back to staff workspace</a>
+</section>
+
+<form method="get" action="/staff/requests" class="brgy-surface p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-4">
+            <label for="search" class="form-label small fw-medium mb-1">Search</label>
+            <input id="search" name="search" type="text" value="@Model.Search" class="form-control"
+                   placeholder="Tracking no., resident name, or purpose" />
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+            <label for="status" class="form-label small fw-medium mb-1">Status</label>
+            <select id="status" name="status" class="form-select">
+                <option value="">All statuses</option>
+                <option value="Pending" selected="@(Model.StatusFilter == "Pending")">Pending</option>
+                <option value="Approved" selected="@(Model.StatusFilter == "Approved")">Approved</option>
+                <option value="Released" selected="@(Model.StatusFilter == "Released")">Released</option>
+                <option value="Rejected" selected="@(Model.StatusFilter == "Rejected")">Rejected</option>
+            </select>
+        </div>
+        <div class="col-12 col-sm-6 col-md-3">
+            <label for="type" class="form-label small fw-medium mb-1">Document type</label>
+            <select id="type" name="type" class="form-select">
+                <option value="">All document types</option>
+                <option value="Barangay Clearance" selected="@(Model.TypeFilter == "Barangay Clearance")">Barangay Clearance</option>
+                <option value="Certificate of Residency" selected="@(Model.TypeFilter == "Certificate of Residency")">Certificate of Residency</option>
+                <option value="Certificate of Indigency" selected="@(Model.TypeFilter == "Certificate of Indigency")">Certificate of Indigency</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-2 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a href="/staff/requests" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="brgy-surface overflow-hidden">
+    @if (!Model.Requests.Any())
+    {
+        <div class="p-4">
+            <p class="fw-medium mb-1">No matching document requests</p>
+            <p class="small text-muted mb-0">Try clearing your search or status filter.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Tracking no.</th>
+                        <th scope="col">Resident</th>
+                        <th scope="col">Document</th>
+                        <th scope="col">Purpose</th>
+                        <th scope="col">Requested</th>
+                        <th scope="col">Status</th>
+                        <th scope="col" class="text-end">Action</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Requests)
+                    {
+                        var badgeClass = item.Status switch
+                        {
+                            "Approved" or "Released" => "text-bg-success",
+                            "Rejected" => "text-bg-danger",
+                            _ => "text-bg-warning"
+                        };
+
+                        <tr>
+                            <td class="fw-semibold">@item.TrackingNumber</td>
+                            <td>
+                                @if (item.Resident != null)
+                                {
+                                    <div class="fw-medium">@item.Resident.FullName</div>
+                                    <div class="small text-muted">
+                                        @(item.Resident.Purok?.Name ?? "No purok")
+                                        @if (!item.Resident.IsVerified)
+                                        {
+                                            <span class="text-warning fw-medium">&bull; Unverified</span>
+                                        }
+                                    </div>
+                                }
+                            </td>
+                            <td>
+                                <div>@item.DocumentType</div>
+                                <div class="small text-muted">@(item.FeeAmount == 0 ? "Free" : $"PHP {item.FeeAmount:N2}")</div>
+                            </td>
+                            <td class="small">@item.Purpose</td>
+                            <td class="small text-muted">@item.RequestedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                            <td><span class="badge @badgeClass">@item.Status</span></td>
+                            <td class="text-end">
+                                <div class="d-inline-flex gap-1">
+                                    <a href="/staff/requests/@item.Id" class="btn btn-outline-primary btn-sm">Review</a>
+                                    @if (item.Status is "Approved" or "Released")
+                                    {
+                                        <a href="/staff/requests/@item.Id/print" target="_blank" class="btn btn-primary btn-sm">Print</a>
+                                    }
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

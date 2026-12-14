@@ -1,0 +1,25 @@
+@{
+    ViewData["Title"] = "Access denied";
+}
+
+<div class="brgy-surface p-4 prose-width">
+    <h1 class="h3 fw-bold text-danger mb-2">Access denied</h1>
+    <p class="text-muted mb-3">
+        Your current account does not have permission to open this page.
+        If you believe this is an error, contact the Barangay Secretary or Administrator.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        <a href="/" class="btn btn-primary">Return to service desk</a>
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+            {
+                <a href="/portal/staff" class="btn btn-outline-primary">Go to staff portal</a>
+            }
+            else if (User.IsInRole("Resident"))
+            {
+                <a href="/portal/resident" class="btn btn-outline-primary">Go to my requests</a>
+            }
+        }
+    </div>
+</div>

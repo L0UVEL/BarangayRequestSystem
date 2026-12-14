@@ -1,0 +1,153 @@
+﻿@model BarangaySystem.ViewModels.HomeServiceDeskViewModel
+@{
+    ViewData["Title"] = "Online Document Services";
+}
+
+<section class="mb-4">
+    <h1 class="h2 fw-bold mb-2">Online document services</h1>
+    <p class="prose-width text-muted mb-3">
+        Request a Barangay Clearance, Certificate of Residency, or Certificate of Indigency from
+        @Model.Settings.BarangayName, or check the pickup status of an existing request.
+    </p>
+    <div class="d-flex flex-wrap gap-2">
+        @if (User.Identity?.IsAuthenticated == true)
+        {
+            @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+            {
+                <a href="/portal/staff" class="btn btn-primary px-4">Open staff workspace</a>
+                <a href="/staff/requests" class="btn btn-outline-primary px-4">Document request queue</a>
+            }
+            else
+            {
+                <a href="/requests/new" class="btn btn-primary px-4">Request a document</a>
+                <a href="/portal/resident" class="btn btn-outline-primary px-4">My requests</a>
+            }
+        }
+        else
+        {
+            <a href="/account/login" class="btn btn-primary px-4">Request a document</a>
+            <a href="/account/register" class="btn btn-outline-primary px-4">Register account</a>
+        }
+    </div>
+</section>
+
+<section id="track-request" class="brgy-surface p-3 p-md-4 mb-5 prose-width" aria-labelledby="track-heading">
+    <h2 id="track-heading" class="h5 fw-bold mb-1">Track your request</h2>
+    <p class="small text-muted mb-3">
+        Enter the tracking number on your claim stub (for example, REQ-2026-0001). Personal details are hidden on public lookup to protect your privacy.
+    </p>
+    <form method="get" action="/" class="row g-2 align-items-center">
+        <div class="col-12 col-sm-8">
+            <label for="trackingNumber" class="visually-hidden">Tracking number</label>
+            <input id="trackingNumber" name="tracking" type="text" class="form-control"
+                   value="@Model.TrackingQuery" placeholder="REQ-2026-0001" autocomplete="off" />
+        </div>
+        <div class="col-12 col-sm-4">
+            <button type="submit" class="btn btn-primary w-100">Check status</button>
+        </div>
+    </form>
+
+    @if (Model.TrackingNotFound)
+    {
+        <div class="alert alert-warning mt-3 mb-0 small" role="alert">
+            No active request matched tracking number <strong>@Model.TrackingQuery</strong>. Check the code and try again.
+        </div>
+    }
+    else if (Model.TrackingResult != null)
+    {
+        var req = Model.TrackingResult;
+        var stubModifier = req.Status switch
+        {
+            "Approved" => "claim-stub--approved",
+            "Released" => "claim-stub--released",
+            "Rejected" => "claim-stub--rejected",
+            _ => "claim-stub--pending"
+        };
+        var badgeClass = req.Status switch
+        {
+            "Approved" => "text-bg-success",
+            "Released" => "text-bg-success",
+            "Rejected" => "text-bg-danger",
+            _ => "text-bg-warning"
+        };
+
+        <article class="claim-stub @stubModifier mt-3">
+            <div class="d-flex justify-content-between align-items-start gap-2 mb-1">
+                <span class="fw-bold">@req.TrackingNumber</span>
+                <span class="badge @badgeClass">@req.Status</span>
+            </div>
+            <div class="fw-semibold mb-1">@req.DocumentType</div>
+
+            @if (req.Status != "Rejected")
+            {
+                <div class="d-flex flex-wrap gap-2 small mb-2">
+                    <span class="fw-semibold text-success">&#9679; Requested</span>
+                    <span class="text-muted">&ndash;</span>
+                    <span class="@(req.Status is "Approved" or "Released" ? "fw-semibold text-success" : "text-muted")">
+                        @(req.Status is "Approved" or "Released" ? "●" : "○") Approved
+                    </span>
+                    <span class="text-muted">&ndash;</span>
+                    <span class="@(req.Status == "Released" ? "fw-semibold text-success" : "text-muted")">
+                        @(req.Status == "Released" ? "●" : "○") Released
+                    </span>
+                </div>
+            }
+
+            <div class="small text-muted">
+                @if (req.Status == "Approved")
+                {
+                    <span>
+                        Ready for pickup at the Barangay Hall. Bring a valid ID
+                        @(req.FeeAmount == 0 ? "(no fee)." : $"and PHP {req.FeeAmount:N2} fee.")
+                    </span>
+                }
+                else if (req.Status == "Released")
+                {
+                    <span>
+                        Released @(req.ReleasedAt?.ToLocalTime().ToString("MMM dd, yyyy") ?? "").
+                    </span>
+                }
+                else if (req.Status == "Rejected")
+                {
+                    <span>Request could not be approved. Sign in to your resident account or visit the Barangay Hall for details.</span>
+                }
+                else
+                {
+                    <span>Submitted @req.RequestedAt.ToLocalTime().ToString("MMM dd, yyyy"). Waiting for staff review.</span>
+                }
+            </div>
+        </article>
+    }
+</section>
+
+<section aria-labelledby="announcements-heading" class="prose-width">
+    <div class="d-flex justify-content-between align-items-baseline mb-2">
+        <h2 id="announcements-heading" class="h5 fw-bold mb-0">Barangay announcements</h2>
+        <span class="small text-muted">@Model.Settings.OfficeHours</span>
+    </div>
+
+    @if (!Model.Announcements.Any())
+    {
+        <p class="small text-muted">No active announcements at this time.</p>
+    }
+    else
+    {
+        <ul class="list-unstyled brgy-list-divider mb-0">
+            @foreach (var item in Model.Announcements)
+            {
+                <li>
+                    <div class="d-flex align-items-center gap-2 mb-1">
+                        @if (item.IsPinned)
+                        {
+                            <span class="badge text-bg-warning">Pinned</span>
+                        }
+                        <span class="fw-semibold">@item.Title</span>
+                    </div>
+                    <p class="small text-muted mb-0">
+                        @item.PublishedAt.ToLocalTime().ToString("MMM dd, yyyy") &mdash; @item.Content
+                    </p>
+                </li>
+            }
+        </ul>
+    }
+</section>

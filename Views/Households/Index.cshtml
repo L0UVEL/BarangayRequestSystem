@@ -1,0 +1,95 @@
+@model BarangaySystem.ViewModels.HouseholdIndexViewModel
+@{
+    ViewData["Title"] = "Households";
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Households</h1>
+        <p class="small text-muted mb-0">Manage household codes, addresses, and household heads across puroks.</p>
+    </div>
+    <div class="d-flex gap-2">
+        <a href="/staff/residents" class="btn btn-outline-primary">Residents</a>
+        <a href="/staff/households/new" class="btn btn-primary">Add household</a>
+    </div>
+</section>
+
+<form method="get" action="/staff/households" class="brgy-surface p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label for="search" class="form-label small fw-medium mb-1">Search</label>
+            <input id="search" name="search" type="text" value="@Model.Search" class="form-control"
+                   placeholder="Household code, head name, or address" />
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="purokId" class="form-label small fw-medium mb-1">Purok</label>
+            <select id="purokId" name="purokId" class="form-select">
+                <option value="">All puroks</option>
+                @foreach (var purok in Model.Puroks)
+                {
+                    <option value="@purok.Id" selected="@(Model.PurokId == purok.Id)">@purok.Name</option>
+                }
+            </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a href="/staff/households" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="brgy-surface overflow-hidden">
+    @if (!Model.Households.Any())
+    {
+        <div class="p-4">
+            <p class="fw-medium mb-1">No matching households</p>
+            <p class="small text-muted mb-0">Try clearing your filters or add a new household.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Code</th>
+                        <th scope="col">Purok</th>
+                        <th scope="col">Head of household</th>
+                        <th scope="col">Address</th>
+                        <th scope="col">Members</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var hh in Model.Households)
+                    {
+                        var memberCount = hh.Residents.Count(r => !r.IsArchived);
+                        <tr>
+                            <td class="fw-semibold">@hh.HouseholdCode</td>
+                            <td>@(hh.Purok?.Name ?? "Unassigned")</td>
+                            <td class="fw-medium">@hh.HeadName</td>
+                            <td class="small text-muted">@hh.AddressLine</td>
+                            <td class="small">
+                                @memberCount @(memberCount == 1 ? "member" : "members")
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                    <a href="/staff/residents?search=@hh.HouseholdCode" class="btn btn-outline-secondary btn-sm">View members</a>
+                                    <a href="/staff/households/@hh.Id/edit" class="btn btn-outline-primary btn-sm">Edit</a>
+                                    <form method="post" action="/staff/households/@hh.Id/archive" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                data-confirm="Archive household @hh.HouseholdCode?"
+                                                onclick="return confirm(this.dataset.confirm);">
+                                            Archive
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

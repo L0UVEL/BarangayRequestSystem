@@ -1,0 +1,114 @@
+@model BarangaySystem.ViewModels.AnnouncementIndexViewModel
+@{
+    ViewData["Title"] = "Announcements";
+}
+
+<section class="d-flex flex-wrap justify-content-between align-items-center gap-2 mb-4">
+    <div>
+        <h1 class="h3 fw-bold mb-1">Barangay announcements</h1>
+        <p class="small text-muted mb-0">Post public advisories, health drives, and barangay assembly notices.</p>
+    </div>
+    <a href="/staff/announcements/new" class="btn btn-primary">Post announcement</a>
+</section>
+
+<form method="get" action="/staff/announcements" class="brgy-surface p-3 mb-4">
+    <div class="row g-2 align-items-end">
+        <div class="col-12 col-md-5">
+            <label for="search" class="form-label small fw-medium mb-1">Search</label>
+            <input id="search" name="search" type="text" value="@Model.Search" class="form-control"
+                   placeholder="Title or keywords" />
+        </div>
+        <div class="col-12 col-md-4">
+            <label for="category" class="form-label small fw-medium mb-1">Category</label>
+            <select id="category" name="category" class="form-select">
+                <option value="">All categories</option>
+                <option value="General" selected="@(Model.CategoryFilter == "General")">General</option>
+                <option value="Health" selected="@(Model.CategoryFilter == "Health")">Health</option>
+                <option value="Assembly" selected="@(Model.CategoryFilter == "Assembly")">Assembly</option>
+                <option value="Advisory" selected="@(Model.CategoryFilter == "Advisory")">Advisory</option>
+            </select>
+        </div>
+        <div class="col-12 col-md-3 d-flex gap-2">
+            <button type="submit" class="btn btn-primary flex-grow-1">Filter</button>
+            <a href="/staff/announcements" class="btn btn-outline-primary">Reset</a>
+        </div>
+    </div>
+</form>
+
+<div class="brgy-surface overflow-hidden">
+    @if (!Model.Announcements.Any())
+    {
+        <div class="p-4">
+            <p class="fw-medium mb-1">No announcements found</p>
+            <p class="small text-muted mb-0">Post a new announcement to display it on the public service desk.</p>
+        </div>
+    }
+    else
+    {
+        <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0">
+                <thead class="table-light">
+                    <tr>
+                        <th scope="col">Title</th>
+                        <th scope="col">Category</th>
+                        <th scope="col">Published</th>
+                        <th scope="col">Expires</th>
+                        <th scope="col" class="text-end">Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model.Announcements)
+                    {
+                        var isExpired = item.ExpiresAt.HasValue && item.ExpiresAt.Value < DateTime.UtcNow;
+                        <tr>
+                            <td>
+                                <div class="d-flex align-items-center gap-2">
+                                    @if (item.IsPinned)
+                                    {
+                                        <span class="badge text-bg-warning">Pinned</span>
+                                    }
+                                    <span class="fw-semibold">@item.Title</span>
+                                </div>
+                                <div class="small text-muted text-truncate" style="max-width: 420px;">@item.Content</div>
+                            </td>
+                            <td><span class="badge text-bg-light border">@item.Category</span></td>
+                            <td class="small text-muted">@item.PublishedAt.ToLocalTime().ToString("MMM dd, yyyy")</td>
+                            <td class="small">
+                                @if (item.ExpiresAt.HasValue)
+                                {
+                                    <span class="@(isExpired ? "text-danger" : "text-muted")">
+                                        @item.ExpiresAt.Value.ToLocalTime().ToString("MMM dd, yyyy")
+                                        @(isExpired ? "(Expired)" : "")
+                                    </span>
+                                }
+                                else
+                                {
+                                    <span class="text-muted">No expiry</span>
+                                }
+                            </td>
+                            <td class="text-end">
+                                <div class="d-inline-flex flex-wrap justify-content-end gap-1">
+                                    <form method="post" action="/staff/announcements/@item.Id/toggle-pin" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-secondary btn-sm">
+                                            @(item.IsPinned ? "Unpin" : "Pin")
+                                        </button>
+                                    </form>
+                                    <a href="/staff/announcements/@item.Id/edit" class="btn btn-outline-primary btn-sm">Edit</a>
+                                    <form method="post" action="/staff/announcements/@item.Id/archive" class="d-inline">
+                                        @Html.AntiForgeryToken()
+                                        <button type="submit" class="btn btn-outline-danger btn-sm"
+                                                data-confirm="Archive announcement @item.Title?"
+                                                onclick="return confirm(this.dataset.confirm);">
+                                            Archive
+                                        </button>
+                                    </form>
+                                </div>
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    }
+</div>

@@ -1,0 +1,146 @@
+﻿@inject BarangaySystem.Services.DocumentRequestService DocService
+@{
+    var siteSettings = await DocService.GetSettingsAsync();
+    var siteMonogram = BarangaySystem.Services.DocumentRequestService.BuildMonogram(siteSettings.BarangayName);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - @siteSettings.BarangayName</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Public+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+</head>
+<body>
+    <header class="brgy-header-bar">
+        <nav class="navbar navbar-expand-md py-2" aria-label="Primary navigation">
+            <div class="container">
+                <a class="navbar-brand d-flex align-items-center gap-2 text-decoration-none" asp-controller="Home" asp-action="Index">
+                    <span class="brgy-brand-mark" aria-hidden="true">@siteMonogram</span>
+                    <span>
+                        <span class="d-block fw-bold text-dark lh-sm">@siteSettings.BarangayName</span>
+                        <span class="d-block brgy-hours-meta lh-sm">@siteSettings.Municipality &bull; @siteSettings.OfficeHours</span>
+                    </span>
+                </a>
+                <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav"
+                        aria-controls="mainNav" aria-expanded="false" aria-label="Toggle navigation">
+                    <span class="navbar-toggler-icon"></span>
+                </button>
+                <div class="collapse navbar-collapse" id="mainNav">
+                    <ul class="navbar-nav ms-auto align-items-md-center gap-md-2 mt-2 mt-md-0">
+                        <li class="nav-item">
+                            <a class="nav-link fw-medium" asp-controller="Home" asp-action="Index">Service desk</a>
+                        </li>
+
+                        @if (User.Identity?.IsAuthenticated == true)
+                        {
+                            @if (User.IsInRole("Admin") || User.IsInRole("Staff"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/portal/staff">Dashboard</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/staff/requests">Requests</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/staff/residents">Residents</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/staff/households">Households</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/staff/blotter">Blotter</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/staff/announcements">Announcements</a>
+                                </li>
+                            }
+                            @if (User.IsInRole("Admin"))
+                            {
+                                <li class="nav-item dropdown">
+                                    <a class="nav-link dropdown-toggle fw-medium" href="#" role="button"
+                                       data-bs-toggle="dropdown" aria-expanded="false">
+                                        Admin
+                                    </a>
+                                    <ul class="dropdown-menu dropdown-menu-end">
+                                        <li><a class="dropdown-item" href="/portal/admin">User accounts</a></li>
+                                        <li><a class="dropdown-item" href="/admin/officials">Officials</a></li>
+                                        <li><a class="dropdown-item" href="/admin/settings">Settings</a></li>
+                                        <li><a class="dropdown-item" href="/admin/audit-logs">Audit log</a></li>
+                                    </ul>
+                                </li>
+                            }
+                            @if (User.IsInRole("Resident"))
+                            {
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/portal/resident">My requests</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" href="/officials">Officials</a>
+                                </li>
+                                <li class="nav-item">
+                                    <a class="nav-link fw-medium" asp-controller="Home" asp-action="Privacy">Data privacy</a>
+                                </li>
+                            }
+                            <li class="nav-item ms-md-2">
+                                <form method="post" action="/account/logout" class="d-inline">
+                                    @Html.AntiForgeryToken()
+                                    <button type="submit" class="btn btn-outline-primary btn-sm px-3">Sign out</button>
+                                </form>
+                            </li>
+                        }
+                        else
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium" href="/officials">Officials</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium" asp-controller="Home" asp-action="Privacy">Data privacy</a>
+                            </li>
+                            <li class="nav-item">
+                                <a class="nav-link fw-medium" href="/account/register">Register</a>
+                            </li>
+                            <li class="nav-item ms-md-2">
+                                <a class="btn btn-primary btn-sm px-3" href="/account/login">Sign in</a>
+                            </li>
+                        }
+                    </ul>
+                </div>
+            </div>
+        </nav>
+    </header>
+
+    <main class="container py-4">
+        @if (TempData["message"] is string flashMessage)
+        {
+            <div class="alert alert-success alert-dismissible fade show brgy-surface mb-4" role="alert">
+                @flashMessage
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close message"></button>
+            </div>
+        }
+        @if (TempData["error"] is string flashError)
+        {
+            <div class="alert alert-danger alert-dismissible fade show brgy-surface mb-4" role="alert">
+                @flashError
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close error"></button>
+            </div>
+        }
+        @RenderBody()
+    </main>
+
+    <footer class="border-top bg-white py-3 mt-auto">
+        <div class="container d-flex flex-column flex-sm-row justify-content-between gap-2 small text-muted">
+            <span>@siteSettings.BarangayName Online Service Desk</span>
+            <span>Protected under the Data Privacy Act of 2012 (RA 10173) &bull; <a asp-controller="Home" asp-action="Privacy">Privacy notice</a></span>
+        </div>
+    </footer>
+
+    <script src="~/lib/bootstrap/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="~/js/site.js" asp-append-version="true"></script>
+    @await RenderSectionAsync("Scripts", required: false)
+</body>
+</html>

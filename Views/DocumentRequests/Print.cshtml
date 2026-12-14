@@ -1,0 +1,200 @@
+@model BarangaySystem.ViewModels.PrintableCertificateViewModel
+@{
+    Layout = null;
+    var req = Model.Request;
+    var resident = req.Resident;
+    var issueDate = req.ReleasedAt?.ToLocalTime() ?? req.ApprovedAt?.ToLocalTime() ?? DateTime.Now;
+    var day = issueDate.Day;
+    var ordinal = (day % 100 is 11 or 12 or 13) ? "th" : (day % 10) switch { 1 => "st", 2 => "nd", 3 => "rd", _ => "th" };
+    var titleUpper = req.DocumentType.ToUpperInvariant();
+    var sealMonogram = BarangaySystem.Services.DocumentRequestService.BuildMonogram(Model.Settings.BarangayName);
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@req.TrackingNumber - @req.DocumentType</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Serif:wght@400;700&family=Public+Sans:wght@400;600;700&display=swap" rel="stylesheet" />
+    <link rel="stylesheet" href="~/lib/bootstrap/dist/css/bootstrap.min.css" />
+    <style>
+        body {
+            background-color: #E9ECEF;
+            font-family: 'Public Sans', system-ui, sans-serif;
+            color: #111111;
+        }
+        .print-toolbar {
+            background-color: #FFFFFF;
+            border-bottom: 1px solid #D5DDD8;
+            padding: 0.75rem 1.25rem;
+        }
+        .certificate-page {
+            background-color: #FFFFFF;
+            font-family: 'Noto Serif', Georgia, 'Times New Roman', serif;
+            max-width: 820px;
+            margin: 1.5rem auto;
+            padding: 2.5rem 3rem;
+            border: 1px solid #BFC7C2;
+        }
+        .cert-header-rule {
+            border-top: 3px double #114B43;
+            margin: 1rem 0 1.5rem;
+        }
+        .cert-body p {
+            text-indent: 2.5rem;
+            line-height: 1.8;
+            font-size: 1.05rem;
+            text-align: justify;
+        }
+        .cert-seal {
+            width: 78px;
+            height: 78px;
+            border: 2px solid #114B43;
+            border-radius: 50%;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Public Sans', sans-serif;
+            font-weight: 700;
+            font-size: 1.1rem;
+            color: #114B43;
+        }
+        .thumbmark-box {
+            width: 110px;
+            height: 90px;
+            border: 1px solid #444444;
+        }
+        @@media print {
+            body {
+                background-color: #FFFFFF;
+            }
+            .no-print {
+                display: none !important;
+            }
+            .certificate-page {
+                margin: 0;
+                padding: 0.5in 0.6in;
+                border: none;
+                max-width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="print-toolbar no-print d-flex justify-content-between align-items-center">
+        <div class="small text-muted">
+            Print preview &bull; Control No. <strong>@req.TrackingNumber</strong>
+        </div>
+        <div class="d-flex gap-2">
+            <a href="/staff/requests/@req.Id" class="btn btn-outline-secondary btn-sm">Back to request</a>
+            <button type="button" class="btn btn-success btn-sm px-3" onclick="window.print()">Print certificate</button>
+        </div>
+    </div>
+
+    <article class="certificate-page">
+        <header class="text-center">
+            <div class="d-flex justify-content-center align-items-center gap-3 mb-2">
+                <div class="cert-seal" aria-hidden="true">@sealMonogram</div>
+                <div>
+                    <div class="small">Republic of the Philippines</div>
+                    <div class="small">Province of @Model.Settings.Province</div>
+                    <div class="small">@Model.Settings.Municipality</div>
+                    <div class="h5 fw-bold mb-0 text-uppercase">@Model.Settings.BarangayName</div>
+                    <div class="small fw-bold text-uppercase">Office of the Punong Barangay</div>
+                </div>
+            </div>
+            <div class="cert-header-rule"></div>
+            <h1 class="h4 fw-bold text-uppercase mb-4" style="letter-spacing: 0.08em;">@titleUpper</h1>
+        </header>
+
+        <div class="cert-body">
+            <div class="fw-bold mb-3">TO WHOM IT MAY CONCERN:</div>
+
+            @if (req.DocumentType == "Certificate of Indigency")
+            {
+                <p>
+                    This is to certify that <strong>@(resident?.FullName.ToUpperInvariant() ?? "RESIDENT")</strong>,
+                    @(resident?.Age ?? 0) years old, Filipino, @(resident?.CivilStatus.ToLowerInvariant() ?? "single"),
+                    and a bonafide resident of @(resident?.Purok?.Name ?? "this barangay"), @Model.Settings.BarangayName,
+                    @Model.Settings.Municipality, @Model.Settings.Province, belongs to an indigent family in this barangay
+                    whose household income is insufficient to meet basic needs.
+                </p>
+                <p>
+                    This certification is issued upon the request of the above-named person for
+                    <strong>@req.Purpose.ToUpperInvariant()</strong> purposes and for whatever legal assistance it may serve.
+                </p>
+            }
+            else if (req.DocumentType == "Certificate of Residency")
+            {
+                <p>
+                    This is to certify that <strong>@(resident?.FullName.ToUpperInvariant() ?? "RESIDENT")</strong>,
+                    @(resident?.Age ?? 0) years old, Filipino, @(resident?.CivilStatus.ToLowerInvariant() ?? "single"),
+                    is a bonafide resident of @(resident?.Purok?.Name ?? "this barangay"), @Model.Settings.BarangayName,
+                    @Model.Settings.Municipality, @Model.Settings.Province,
+                    @if (resident?.Household != null)
+                    {
+                        <span>residing at @resident.Household.AddressLine,</span>
+                    }
+                    and is personally known to be of good moral character.
+                </p>
+                <p>
+                    This certification is issued upon the request of the interested party for
+                    <strong>@req.Purpose.ToUpperInvariant()</strong> purposes.
+                </p>
+            }
+            else
+            {
+                <p>
+                    This is to certify that <strong>@(resident?.FullName.ToUpperInvariant() ?? "RESIDENT")</strong>,
+                    @(resident?.Age ?? 0) years old, Filipino, @(resident?.CivilStatus.ToLowerInvariant() ?? "single"),
+                    and a bonafide resident of @(resident?.Purok?.Name ?? "this barangay"), @Model.Settings.BarangayName,
+                    @Model.Settings.Municipality, @Model.Settings.Province, is known to be of good moral character
+                    and has no derogatory record on file in this office as of this date.
+                </p>
+                <p>
+                    This barangay clearance is issued upon the request of the above-named person in connection with their application for
+                    <strong>@req.Purpose.ToUpperInvariant()</strong>.
+                </p>
+            }
+
+            <p>
+                Issued this <strong>@day@ordinal</strong> day of <strong>@issueDate.ToString("MMMM yyyy")</strong>
+                at @Model.Settings.BarangayName, @Model.Settings.Municipality, @Model.Settings.Province.
+            </p>
+        </div>
+
+        <div class="row mt-5 pt-3 align-items-end">
+            <div class="col-6">
+                @if (req.DocumentType == "Barangay Clearance")
+                {
+                    <div class="mb-2">
+                        <div class="thumbmark-box mb-1"></div>
+                        <div class="small text-muted">Right thumbmark</div>
+                    </div>
+                }
+                <div class="mt-4 pt-2 border-top border-dark d-inline-block" style="min-width: 220px;">
+                    <div class="small fw-bold">@(resident?.FullName.ToUpperInvariant() ?? "APPLICANT")</div>
+                    <div class="small text-muted">Signature of applicant</div>
+                </div>
+            </div>
+            <div class="col-6 text-center">
+                <div class="pt-2 border-top border-dark mx-auto" style="max-width: 250px;">
+                    <div class="fw-bold text-uppercase">@Model.SignatoryName</div>
+                    <div class="small">@Model.SignatoryTitle</div>
+                </div>
+                <div class="mt-4 small text-muted">
+                    Attested by: <strong>@Model.SecretaryName</strong> (Barangay Secretary)
+                </div>
+            </div>
+        </div>
+
+        <footer class="border-top mt-5 pt-2 d-flex flex-wrap justify-content-between small text-muted" style="font-family: 'Public Sans', sans-serif;">
+            <span>Control No: <strong>@req.TrackingNumber</strong></span>
+            <span>OR No: <strong>@(string.IsNullOrWhiteSpace(req.OrNumber) ? (req.FeeAmount == 0 ? "EXEMPT" : "Pending payment") : req.OrNumber)</strong></span>
+            <span>Valid until: <strong>@(req.ValidUntil?.ToString("MMM dd, yyyy") ?? "6 months")</strong></span>
+        </footer>
+    </article>
+</body>
+</html>

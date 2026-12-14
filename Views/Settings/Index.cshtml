@@ -1,0 +1,81 @@
+@model BarangaySystem.ViewModels.BarangaySettingViewModel
+@{
+    ViewData["Title"] = "Barangay settings";
+}
+
+<div class="row justify-content-start">
+    <div class="col-12 col-lg-8">
+        <div class="brgy-surface p-4">
+            <h1 class="h3 fw-bold mb-1">Barangay settings</h1>
+            <p class="small text-muted mb-4">
+                Admin-only configuration for barangay details, office hours, certificate fees, and default validity period.
+            </p>
+
+            <form method="post" action="/admin/settings">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+                <h2 class="h6 fw-bold border-bottom pb-2 mb-3">Barangay identity &amp; contact</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-4">
+                        <label asp-for="BarangayName" class="form-label fw-medium">Barangay name</label>
+                        <input asp-for="BarangayName" class="form-control" />
+                        <span asp-validation-for="BarangayName" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Municipality" class="form-label fw-medium">City / Municipality</label>
+                        <input asp-for="Municipality" class="form-control" />
+                        <span asp-validation-for="Municipality" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Province" class="form-label fw-medium">Province</label>
+                        <input asp-for="Province" class="form-control" />
+                        <span asp-validation-for="Province" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="ContactNumber" class="form-label fw-medium">Contact number</label>
+                        <input asp-for="ContactNumber" class="form-control" />
+                        <span asp-validation-for="ContactNumber" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="Email" class="form-label fw-medium">Official email</label>
+                        <input asp-for="Email" class="form-control" />
+                        <span asp-validation-for="Email" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-4">
+                        <label asp-for="OfficeHours" class="form-label fw-medium">Office hours</label>
+                        <input asp-for="OfficeHours" class="form-control" />
+                        <span asp-validation-for="OfficeHours" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <h2 class="h6 fw-bold border-bottom pb-2 mb-3">Document fees &amp; validity</h2>
+                <div class="row g-3 mb-4">
+                    <div class="col-12 col-md-3">
+                        <label asp-for="ClearanceFee" class="form-label fw-medium">Clearance fee (PHP)</label>
+                        <input asp-for="ClearanceFee" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="ClearanceFee" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label asp-for="ResidencyFee" class="form-label fw-medium">Residency fee (PHP)</label>
+                        <input asp-for="ResidencyFee" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="ResidencyFee" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label asp-for="IndigencyFee" class="form-label fw-medium">Indigency fee (PHP)</label>
+                        <input asp-for="IndigencyFee" type="number" step="0.01" class="form-control" />
+                        <span asp-validation-for="IndigencyFee" class="text-danger small"></span>
+                    </div>
+                    <div class="col-12 col-md-3">
+                        <label asp-for="DefaultValidityMonths" class="form-label fw-medium">Validity (months)</label>
+                        <input asp-for="DefaultValidityMonths" type="number" class="form-control" />
+                        <span asp-validation-for="DefaultValidityMonths" class="text-danger small"></span>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn btn-primary px-4">Save settings</button>
+            </form>
+        </div>
+    </div>
+</div>

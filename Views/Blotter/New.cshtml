@@ -1,0 +1,42 @@
+@model BarangaySystem.ViewModels.BlotterFormViewModel
+@{
+    ViewData["Title"] = "Record blotter case";
+}
+
+<div class="row justify-content-start">
+    <div class="col-12 col-lg-9">
+        <div class="brgy-surface p-4">
+            <h1 class="h3 fw-bold mb-1">Record blotter case</h1>
+            <p class="small text-muted mb-4">Confidential entry visible only to authorized barangay staff and administrators.</p>
+
+            <form method="post" action="/staff/blotter">
+                @Html.AntiForgeryToken()
+                <partial name="_BlotterFormFields" model="Model" />
+
+                <div class="d-flex flex-wrap gap-2">
+                    <button type="submit" class="btn btn-primary px-4">Save blotter case</button>
+                    <a href="/staff/blotter" class="btn btn-outline-primary px-4">Cancel</a>
+                </div>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <script>
+        (function () {
+            function bindResidentAutofill(selectId, inputId) {
+                var select = document.getElementById(selectId);
+                var input = document.getElementById(inputId);
+                if (!select || !input) return;
+                select.addEventListener("change", function () {
+                    var selected = select.options[select.selectedIndex];
+                    var fullName = selected ? selected.getAttribute("data-fullname") : "";
+                    if (fullName) input.value = fullName;
+                });
+            }
+            bindResidentAutofill("complainantSelect", "complainantNameInput");
+            bindResidentAutofill("respondentSelect", "respondentNameInput");
+        })();
+    </script>
+}

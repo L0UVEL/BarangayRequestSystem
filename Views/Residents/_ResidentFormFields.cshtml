@@ -1,0 +1,116 @@
+@model BarangaySystem.ViewModels.ResidentFormViewModel
+
+<div asp-validation-summary="ModelOnly" class="alert alert-danger small py-2" role="alert"></div>
+
+<div class="row g-3 mb-4">
+    <div class="col-12 col-md-4">
+        <label asp-for="FirstName" class="form-label fw-medium">First name</label>
+        <input asp-for="FirstName" class="form-control" />
+        <span asp-validation-for="FirstName" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-3">
+        <label asp-for="MiddleName" class="form-label fw-medium">Middle name</label>
+        <input asp-for="MiddleName" class="form-control" />
+        <span asp-validation-for="MiddleName" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-3">
+        <label asp-for="LastName" class="form-label fw-medium">Last name</label>
+        <input asp-for="LastName" class="form-control" />
+        <span asp-validation-for="LastName" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-2">
+        <label asp-for="Suffix" class="form-label fw-medium">Suffix</label>
+        <input asp-for="Suffix" class="form-control" placeholder="Jr., III" />
+        <span asp-validation-for="Suffix" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-4">
+        <label asp-for="BirthDate" class="form-label fw-medium">Birthdate</label>
+        <input asp-for="BirthDate" type="date" class="form-control" />
+        <span asp-validation-for="BirthDate" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-4">
+        <label asp-for="Sex" class="form-label fw-medium">Sex</label>
+        <select asp-for="Sex" class="form-select">
+            <option value="">Select sex</option>
+            <option value="Female">Female</option>
+            <option value="Male">Male</option>
+        </select>
+        <span asp-validation-for="Sex" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-4">
+        <label asp-for="CivilStatus" class="form-label fw-medium">Civil status</label>
+        <select asp-for="CivilStatus" class="form-select">
+            <option value="">Select status</option>
+            <option value="Single">Single</option>
+            <option value="Married">Married</option>
+            <option value="Widowed">Widowed</option>
+            <option value="Separated">Separated</option>
+        </select>
+        <span asp-validation-for="CivilStatus" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="PurokId" class="form-label fw-medium">Purok</label>
+        <select asp-for="PurokId" class="form-select">
+            <option value="0">Select purok</option>
+            @foreach (var purok in Model.Puroks)
+            {
+                <option value="@purok.Id">@purok.Name</option>
+            }
+        </select>
+        <span asp-validation-for="PurokId" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="HouseholdId" class="form-label fw-medium">Household (optional)</label>
+        <select asp-for="HouseholdId" class="form-select">
+            <option value="">None / Unassigned</option>
+            @foreach (var hh in Model.Households)
+            {
+                <option value="@hh.Id">@hh.HouseholdCode — @hh.HeadName (@(hh.Purok?.Name ?? ""))</option>
+            }
+        </select>
+        <span asp-validation-for="HouseholdId" class="text-danger small"></span>
+    </div>
+
+    <div class="col-12 col-md-6">
+        <label asp-for="ContactNumber" class="form-label fw-medium">Contact number</label>
+        <input asp-for="ContactNumber" class="form-control" placeholder="09XX-XXX-XXXX" />
+        <span asp-validation-for="ContactNumber" class="text-danger small"></span>
+    </div>
+    <div class="col-12 col-md-6">
+        <label asp-for="Occupation" class="form-label fw-medium">Occupation</label>
+        <input asp-for="Occupation" class="form-control" />
+        <span asp-validation-for="Occupation" class="text-danger small"></span>
+    </div>
+</div>
+
+<div class="border rounded p-3 mb-4 bg-light">
+    <div class="fw-semibold small mb-2">Sector &amp; verification flags</div>
+    <div class="row g-2">
+        <div class="col-6 col-md-3">
+            <div class="form-check">
+                <input asp-for="IsVoter" class="form-check-input" />
+                <label asp-for="IsVoter" class="form-check-label small">Registered voter</label>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="form-check">
+                <input asp-for="IsPwd" class="form-check-input" />
+                <label asp-for="IsPwd" class="form-check-label small">PWD</label>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="form-check">
+                <input asp-for="IsSoloParent" class="form-check-input" />
+                <label asp-for="IsSoloParent" class="form-check-label small">Solo parent</label>
+            </div>
+        </div>
+        <div class="col-6 col-md-3">
+            <div class="form-check">
+                <input asp-for="IsVerified" class="form-check-input" />
+                <label asp-for="IsVerified" class="form-check-label small fw-semibold">Verified resident</label>
+            </div>
+        </div>
+    </div>
+</div>
